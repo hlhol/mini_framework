@@ -5,26 +5,11 @@ export function addEvent(element, event, handler) {
     const handlerId = Symbol();
     
     if (!eventRegistry.has(event)) {
-        eventRegistry.set(event, new Map());
+        eventRegistry.set(event, []);
     }
     
-    // Store with element reference as key for better lookup
-    const eventMap = eventRegistry.get(event);
-    if (!eventMap.has(element)) {
-        eventMap.set(element, new Map());
-    }
-    
-    // Custom event handling with delegation support
-    const customHandler = (e) => {
-        // Support event delegation by checking if target is or is contained within element
-        if (element.contains(e.target) || e.target === element) {
-            handler.call(element, e);
-        }
-    };
-
     // Store handler reference with Symbol key
-    eventMap.get(element).set(handlerId, { handler, customHandler });
-    element.addEventListener(event, customHandler);
+    eventRegistry.get(event).push({ element, handlerId, handler });
     
     // Return handlerId for removal
     return handlerId;
@@ -33,20 +18,11 @@ export function addEvent(element, event, handler) {
 export function removeEvent(element, event, handlerId) {
     if (!eventRegistry.has(event)) return;
     
-    const eventMap = eventRegistry.get(event);
-    if (!eventMap.has(element)) return;
+    const handlers = eventRegistry.get(event);
+    const index = handlers.findIndex(h => h.element === element && h.handlerId === handlerId);
     
-    const handlers = eventMap.get(element);
-    const handlerData = handlers.get(handlerId);
-    
-    if (handlerData) {
-        element.removeEventListener(event, handlerData.customHandler);
-        handlers.delete(handlerId);
-        
-        // Cleanup if no more handlers for this element
-        if (handlers.size === 0) {
-            eventMap.delete(element);
-        }
+    if (index !== -1) {
+        handlers.splice(index, 1);
     }
 }
 
@@ -57,4 +33,4 @@ export function triggerEvent(event, detail) {
             handler.call(element, customEvent);
         });
     }
-} 
+}
