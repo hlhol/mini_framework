@@ -1,10 +1,9 @@
-
 import { createElement, render } from './dom.js';
 import { createStore } from './state.js';
 
 const initialState = {
   todos: [],
-  filter: 'all',
+  filter: 'all',  
   editing: null
 };
 
@@ -31,11 +30,7 @@ async function addTodo(text) {
 async function toggleTodo(id) {
   const state = store.getState();
   const updatedTodos = state.todos.map(todo =>
-    todo.id === id ? {
-      ...todo,
-      completed: !todo.completed,
-      inProgress: false
-    } : todo
+    todo.id === id ? { ...todo, completed: !todo.completed, inProgress: false } : todo
   );
 
   store.setState({
@@ -65,26 +60,89 @@ async function updateTodo(id, text) {
   });
 }
 
+// Set the current filter
+function setFilter(filter) {
+  const state = store.getState();
+  store.setState({ ...state, filter });
+}
+
+// Apply filter to todos
+function getFilteredTodos(todos, filter) {
+  switch (filter) {
+    case 'completed':
+      return todos.filter(todo => todo.completed);
+    case 'pending':
+      return todos.filter(todo => !todo.completed);
+    default:
+      return todos;
+  }
+}
+
+function startEditing(id) {
+  const state = store.getState();
+  store.setState({ ...state, editing: id });
+}
+
+function renderStats(todos, currentFilter) {
+  const total = todos.length;
+  const completed = todos.filter(t => t.completed).length;
+  const pending = total - completed;
+
+  const statCard = (type, count, icon, label) => 
+    createElement('div', {
+      class: `stat-card ${type} ${currentFilter === type ? 'active' : ''}`,
+      onclick: () => {
+        setFilter(type);
+      }
+    },
+      createElement('i', { class: `${icon} icon` }),
+      createElement('div', { class: 'stat-info' },
+        createElement('h3', {}, count),
+        createElement('p', {}, label)
+      )
+    );
+
+  return createElement('div', { class: 'stats-container' },
+    statCard('all', total, 'ri-list-check', 'Total Tasks'),
+    statCard('completed', completed, 'ri-checkbox-circle-line', 'Completed'),
+    statCard('pending', pending, 'ri-time-line', 'Pending')
+  );
+}
+
 function renderApp() {
   const state = store.getState();
+  const filteredTodos = getFilteredTodos(state.todos, state.filter);
 
   const app = createElement('section', { class: 'todoapp' },
-    createElement('div', { class: 'header' },
-      createElement('h1', {}, 'Todo App')
-    ),
+    renderStats(state.todos, state.filter),
+
     createElement('div', { class: 'main-content' },
-      createElement('input', {
-        class: 'new-todo',
-        placeholder: '+ Add a new task',
-        onkeypress: (e) => {
-          if (e.key === 'Enter') {
-            addTodo(e.target.value);
-            e.target.value = '';
+      createElement('div', { class: 'todo-input-container' },
+        createElement('input', {
+          class: 'new-todo',
+          placeholder: '+ Add a new task',
+          onkeypress: (e) => {
+            if (e.key === 'Enter') {
+              addTodo(e.target.value);
+              e.target.value = '';
+            }
           }
-        },
-      }),
-      createElement('ul', { class: 'todo-list' },
-        ...state.todos.map(todo => renderTodoItem(todo, state))
+        })
+      ),
+      createElement('div', { class: 'todo-list-container' },
+        createElement('h2', {},
+          createElement('i', {
+            class: state.filter === 'completed' ? 'ri-checkbox-circle-line' :
+                   state.filter === 'pending' ? 'ri-time-line' :
+                   'ri-list-check'
+          }),
+          state.filter === 'completed' ? 'Completed Tasks' :
+          state.filter === 'pending' ? 'Pending Tasks' :
+          'All Tasks'
+        ),
+        createElement('ul', { class: 'todo-list' },
+          ...filteredTodos.map(todo => renderTodoItem(todo, state))
+        )
       )
     )
   );
@@ -95,19 +153,38 @@ function renderApp() {
 }
 
 function renderTodoItem(todo, state) {
+  const getStatusIcon = (todo) => {
+    if (todo.completed) {
+      return createElement('span', { class: 'todo-status status-completed' },
+        createElement('i', { class: 'ri-checkbox-circle-fill' })
+      );
+    } else if (todo.inProgress) {
+      return createElement('span', { class: 'todo-status status-in-progress' },
+        createElement('i', { class: 'ri-time-fill' })
+      );
+    } else {
+      return createElement('span', { class: 'todo-status status-pending' },
+        createElement('i', { class: 'ri-radio-button-line' })
+      );
+    }
+  };
+
   return createElement('li', {
     class: `${todo.completed ? 'completed' : ''} ${state.editing === todo.id ? 'editing' : ''}`
   },
     createElement('div', { class: 'view' },
-      createElement('input', {
-        class: 'toggle',
-        type: 'checkbox',
-        checked: todo.completed,
-        onclick: () => toggleTodo(todo.id)
-      }),
-      createElement('label', {
-        ondblclick: () => startEditing(todo.id)
-      }, todo.text),
+      getStatusIcon(todo),
+      createElement('div', { class: 'todo-content' },
+        createElement('input', {
+          class: 'toggle',
+          type: 'checkbox',
+          checked: todo.completed,
+          onclick: () => toggleTodo(todo.id)
+        }),
+        createElement('label', {
+          ondblclick: () => startEditing(todo.id)
+        }, todo.text)
+      ),
       createElement('button', {
         class: 'destroy',
         onclick: () => removeTodo(todo.id)
@@ -127,6 +204,8 @@ function renderTodoItem(todo, state) {
     })
   );
 }
+
+
 
 // Subscribe to state changes
 store.subscribe(renderApp);
