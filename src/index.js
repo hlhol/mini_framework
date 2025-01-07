@@ -1,6 +1,6 @@
 import { createElement, render } from './dom.js';
 import { createRouter } from './router.js';
-import { addEvent } from './eventManagement.js';
+import { addEvent, triggerEvent, removeEvent } from './eventManagement.js';
 import { createStore } from './state.js';
 
 export {
@@ -8,5 +8,7 @@ export {
     render,
     createRouter,
     addEvent,
-    createStore
+    createStore,
+    triggerEvent,
+    removeEvent
   };

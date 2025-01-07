@@ -23,14 +23,19 @@ function App() {
       'div',
       { class: 'todoContainer bg-white shadow-lg rounded-lg p-6 w-full max-w-md' },
       createElement('input', {
-        class: 'todoInput w-full border border-gray-300 rounded-lg p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500',
+        class: 'todoInput w-full border border-gray-300 rounded-lg p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500 text-black',
         type: 'text',
         placeholder: 'What needs to be done?',
+        onkeypress: (e) => {
+          if (e.key === 'Enter') {
+            // todos.push({ id: todos.length + 1, text: e.target.value });
+            TodoApp();
+          }
+        }
       }),
-      todoList(),
-      footer()
-    )
-  );
+      todoList(),                                                               
+      footer() 
+    )                                                                                                                                                                                                                                                      );
 }
 
 function todoList() {
@@ -73,12 +78,26 @@ function footer() {
     createElement('div', { class: 'flex justify-between items-center w-full space-x-4' },
       createElement('button', {
         class: 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-6 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1',
+        onclick: () => {
+          // should navigate to all todos
+          console.log('All todos');
+        },
       }, 'All'),
       createElement('button', {
         class: 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-6 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1',
+        onclick: () => {
+          // should navigate to active todos
+          console.log('Active todos');
+        },
       }, 'Active'),
       createElement('button', {
         class: 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-6 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1',
+        onclick: (e) => {
+          // should navigate to completed todos
+          console.log('Completed todos');
+          e.stopPropagation(); // Prevent bubbling, if any
+
+        },
       }, 'Completed')
     ),
 

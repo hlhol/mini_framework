@@ -1,17 +1,17 @@
 const eventRegistry = new Map();
 
+console.log('eventRegistry', eventRegistry);
+
 export function addEvent(element, event, handler) {
-    // Create a unique identifier for this element-event-handler combination
+    
     const handlerId = Symbol();
     
     if (!eventRegistry.has(event)) {
         eventRegistry.set(event, []);
     }
-    
-    // Store handler reference with Symbol key
+
     eventRegistry.get(event).push({ element, handlerId, handler });
     
-    // Return handlerId for removal
     return handlerId;
 }
 
@@ -26,11 +26,13 @@ export function removeEvent(element, event, handlerId) {
     }
 }
 
-export function triggerEvent(event, detail) {
+export function triggerEvent(event, e) {
     if (eventRegistry.has(event)) {
         eventRegistry.get(event).forEach(({ element, handler }) => {
-            const customEvent = new CustomEvent(event, { detail });
-            handler.call(element, customEvent);
+            if (element === e.target) {
+                handler.call(element, e);
+            }
         });
     }
 }
+

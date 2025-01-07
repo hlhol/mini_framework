@@ -1,4 +1,6 @@
-export function createElement(tag, attrs = {}, ...children) {
+import {addEvent, removeEvent, triggerEvent} from './index.js';
+
+export function createElement(tag, attrs = {}, ...children ) {
   const filteredChildren = children.flat().filter(child => child !== null && child !== undefined && child !== false);
   return { tag, attrs, children: filteredChildren };
 }
@@ -14,7 +16,14 @@ export function render(element, container) {
   Object.keys(element.attrs || {}).forEach(attr => {
     if (attr.startsWith('on') && typeof element.attrs[attr] === 'function') {
       const eventName = attr.substring(2).toLowerCase();
-      domElement.addEventListener(eventName, element.attrs[attr]);
+
+      addEvent(domElement, eventName, element.attrs[attr]);
+
+      domElement[`on${eventName}`] = (e) => {
+        triggerEvent(eventName, e);
+      };
+
+      
     } else if (attr === 'checked' || attr === 'value' || attr === 'selected') {
       domElement[attr] = element.attrs[attr];
     } else {
