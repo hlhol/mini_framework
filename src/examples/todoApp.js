@@ -29,8 +29,18 @@ const taskRemaining = () => {
 
 
 // need to edit it to make the editTodo function work
-const editTodo = () => {
-  console.log('Edit todo');
+const editTodo = (index) => {
+  const currentState = stater.getState();
+  stater.setState({ ...currentState, editing: index });
+};
+
+const updateTodo = (index, newText) => {
+  const currentState = stater.getState();
+  const todos = currentState.todos.map((todo, i) =>
+    i === index ? { todo, text: newText } : todo
+  );
+
+  stater.setState({currentState, todos, editing: null });
 };
 
 
@@ -106,29 +116,52 @@ function App() {
 function todoList() {
   const currentState = stater.getState();
   const todos = currentState.todos;
-  const children = todos.map((todo,index) => createElement(
-    'li',
-    { key: index, class: 'todoItem text-gray-700 bg-gray-200 p-2 rounded-lg flex items-center justify-between' },
-    createElement('div', { class: 'flex items-center' },
-      createElement('input', {
-        type: 'checkbox',
-        class: 'custom-checkbox mr-2 ',
-      }),
-      todo.text
-    ),
-    createElement('div', { class: 'flex items-center space-x-3' },
-      
-      createElement('button', { class: 'text-green-500 hover:text-green-700' },
-        createElement('i', { class: 'ri-pencil-line text-xl', onclick: editTodo })
+
+  const children = todos.map((todo, index) =>
+    createElement('li',
+      {key: index,class: 'todoItem text-gray-700 bg-gray-200 p-2 rounded-lg flex items-center justify-between',},
+      createElement('div',
+        { class: 'flex items-center w-full' },
+        createElement('input', {
+          type: 'checkbox',
+          class: 'custom-checkbox mr-2',
+          }),
+          currentState.editing === index
+          ? createElement('input', {
+              type: 'text',
+              class: 'edit-input w-full border border-gray-300 rounded-lg p-2',
+              value: todo.text,
+              autofocus: true,
+              onblur: (e) => updateTodo(index, e.target.value), 
+              onkeydown: (e) => {
+                if (e.key === 'Enter') {
+                  updateTodo(index, e.target.value);
+                } else if (e.key === 'Escape') {
+                  stater.setState({ ...currentState, editing: null });
+                }
+              },
+            })
+          : createElement('span', { class: 'todo-text' }, todo.text)
       ),
-      createElement('button', { class: 'text-red-500 hover:text-red-700' },
-        createElement('i', { class: 'ri-delete-bin-line text-xl', onclick: () => removeTodo(index)  })
+      createElement(
+        'div', { class: 'flex items-center space-x-3' },
+        createElement('button',
+          { class: 'text-green-500 hover:text-green-700' },
+          createElement('i', {
+            class: 'ri-pencil-line text-xl',onclick: () => editTodo(index),
+          })
+        ),
+        createElement('button',
+          { class: 'text-red-500 hover:text-red-700' },
+          createElement('i', {
+            class: 'ri-delete-bin-line text-xl', onclick: () => removeTodo(index),
+          })
+        )
       )
-
     )
-  ));
+  );
 
-  return createElement('ul', { class: 'todoList space-y-2' }, ...children);
+  return createElement('ul', { class: 'todoList space-y-2' }, children);
 }
 
 // Footer component
