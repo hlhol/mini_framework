@@ -35,9 +35,14 @@ const editTodo = () => {
 
 
 // need to edit it to make the removeTodo function work
-const removeTodo = () => {
-  console.log('Remove todo');
+const removeTodo = (index) => {
+  const currentState = stater.getState();
+  const todos = currentState.todos;
+  todos.splice(index, 1);
+  stater.setState({currentState, todos }); 
+  console.log('Todo removed:', index);
 };
+
 
 //need to edit it to make the clearCompleted function work
 const clearCompleted = () => {
@@ -72,12 +77,17 @@ function App() {
   return createElement(
     'div',
     { class: 'mainContainer bg-gray-100 min-h-screen flex flex-col items-center py-10' },
-    createElement('h1', { class: 'title text-3xl font-bold mb-6' }, 'Todo App'),
     createElement(
       'div',
-      { class: 'todoContainer bg-white shadow-lg rounded-lg p-6 w-full max-w-md' },
+      { class: 'todoContainer bg-white shadow-lg rounded-lg  p-6  w-full max-w-md' },
+      createElement('div', { class: 'title text-4xl font-bold mb-6 items-center justify-center flex' },
+        createElement('h1', { class: 'flex items-center' }, 
+          'Todo App',
+          createElement('i', { class: 'ri-clipboard-line ml-2' })
+        )
+      ),
       createElement('input', {
-        class: 'todoInput w-full border border-gray-300 rounded-lg p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500 text-black',
+        class: 'todoInput w-full border border-gray-300 rounded-lg p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-green-500 text-black',
         type: 'text',
         placeholder: 'What needs to be done?',
         onkeypress: (e) => {
@@ -96,20 +106,25 @@ function App() {
 function todoList() {
   const currentState = stater.getState();
   const todos = currentState.todos;
-  const children = todos.map(todo => createElement(
+  const children = todos.map((todo,index) => createElement(
     'li',
-    { key: todo.id, class: 'todoItem text-gray-700 bg-gray-200 p-2 rounded-lg hover:bg-gray-300 flex items-center justify-between' },
+    { key: index, class: 'todoItem text-gray-700 bg-gray-200 p-2 rounded-lg flex items-center justify-between' },
     createElement('div', { class: 'flex items-center' },
-      createElement('input', { type: 'checkbox', class: 'mr-2' }),
+      createElement('input', {
+        type: 'checkbox',
+        class: 'custom-checkbox mr-2 ',
+      }),
       todo.text
     ),
     createElement('div', { class: 'flex items-center space-x-3' },
-      createElement('button', { class: 'text-red-500 hover:text-red-700' },
-        createElement('i', { class: 'ri-delete-bin-line text-xl', onclick: removeTodo })
+      
+      createElement('button', { class: 'text-green-500 hover:text-green-700' },
+        createElement('i', { class: 'ri-pencil-line text-xl', onclick: editTodo })
       ),
       createElement('button', { class: 'text-red-500 hover:text-red-700' },
-        createElement('i', { class: 'ri-pencil-line text-xl', onclick: editTodo })
+        createElement('i', { class: 'ri-delete-bin-line text-xl', onclick: () => removeTodo(index)  })
       )
+
     )
   ));
 
@@ -122,21 +137,21 @@ function footer() {
     'div', { class: 'footer mt-6 w-full max-w-md' },
     createElement('div', { class: 'flex justify-between items-center w-full space-x-4' },
       createElement('button', {
-        class: 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-6 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1',
+        class: 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 flex-1',
         onclick: () => {
           console.log('All todos');
           router.navigate('#/');
         },
       }, 'All'),
       createElement('button', {
-        class: 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-6 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1',
+        class: 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 flex-1',
         onclick: () => {
           console.log('Active todos');
           router.navigate('#/active');
         },
       }, 'Active'),
       createElement('button', {
-        class: 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-6 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 flex-1',
+        class: 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 flex-1',
         onclick: (e) => {
           console.log('Completed todos');
           router.navigate('#/completed');
@@ -144,16 +159,20 @@ function footer() {
         },
       }, 'Completed')
     ),
-    createElement('div', { class: 'mt-6 w-full flex justify-between items-center space-x-4' },
-      createElement('div', { class: 'w-full sm:w-1/2' },
+    createElement('div', {
+      class: 'border-t-2 border-gray-300 mt-4 mb-2',
+      style: 'opacity: 0.6;'
+    }),
+
+      createElement('div', {  class: '  flex justify-between items-center' },
+        createElement('div', {class: ' text-gray-700  ' },
+          `${taskRemaining()} task${taskRemaining() !== 1 ? 's' : ''} remaining`
+        ),
         createElement('button', {
-         onclick: clearCompleted , class: 'bg-red-500 hover:bg-red-700 text-white font-bold py-3 px-8 focus:outline-none focus:ring-2 focus:ring-red-500 w-full rounded-lg transition-all duration-300 text-sm',
+         onclick: clearCompleted , class: 'bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-2 focus:outline-none focus:ring-2 focus:ring-red-500  rounded-lg  text-sm',
         }, 'Clear Completed')
       ),
-      createElement('div', { class: 'w-full sm:w-1/2 text-center text-gray-700 font-medium py-3 px-8 bg-gray-200 rounded-lg shadow-md text-sm' },
-        `${taskRemaining()} task${taskRemaining() !== 1 ? 's' : ''} remaining`
-      )
-    ),
+  
   );
 }
 
