@@ -1,0 +1,30 @@
+const changeState = (index) => {
+  const currentState = stater.getState();
+  const todos = currentState.todos;
+
+  const todo = todos[index];
+
+  todo.filter = todo.filter === 'active' ? 'completed' : 'active';
+
+  const updatedTodos = todos.slice();
+  updatedTodos[index] = todo;
+  stater.setState({ todos: updatedTodos });
+
+};
+
+
+
+const setFilter = (filter) => {
+  const currentState = stater.getState(); 
+  const newState = Object.assign({}, currentState, { filter });
+  stater.setState(newState); 
+};
+
+
+const taskRemaining = () => {
+
+  const currentState = stater.getState();
+  const remaining = currentState.todos.filter(todo => todo.filter === 'active').length;
+  return remaining;
+
+};

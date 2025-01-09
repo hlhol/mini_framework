@@ -23,8 +23,11 @@ const createTodo = (text) => {
 };
 
 const taskRemaining = () => {
-  const remaining = stater.getState().todos.length; 
+
+  const currentState = stater.getState();
+  const remaining = currentState.todos.filter(todo => todo.filter === 'active').length;
   return remaining;
+
 };
 
 
@@ -59,8 +62,17 @@ const clearCompleted = () => {
   console.log('Clear completed');
 };
 
-// need to edit it to make the changeState function work it's for the checkbox to change from active to complete 
-const changeState = () => {
+const changeState = (index) => {
+  const currentState = stater.getState();
+  const todos = currentState.todos;
+
+  const todo = todos[index];
+
+  todo.filter = todo.filter === 'active' ? 'completed' : 'active';
+
+  const updatedTodos = todos.slice();
+  updatedTodos[index] = todo;
+  stater.setState({ todos: updatedTodos });
 
 };
 
@@ -125,6 +137,8 @@ function todoList() {
         createElement('input', {
           type: 'checkbox',
           class: 'custom-checkbox mr-2',
+          checked: todo.filter === 'completed',
+          onchange: () => changeState(index),
           }),
           currentState.editing === index
           ? createElement('input', {
