@@ -56,7 +56,8 @@ const removeTodo = (index) => {
   const currentState = stater.getState();
   const todos = currentState.todos;
   todos.splice(index, 1);
-  stater.setState({currentState, todos }); 
+  stater.setState({currentState, todos });
+  setFilter(currentState.filter); 
   console.log('Todo removed:', index);
 };
 
