@@ -31,7 +31,6 @@ const taskRemaining = () => {
 };
 
 
-// need to edit it to make the editTodo function work
 const editTodo = (index) => {
   const currentState = stater.getState();
   stater.setState({ ...currentState, editing: index });
@@ -47,7 +46,6 @@ const updateTodo = (index, newText) => {
 };
 
 
-// need to edit it to make the removeTodo function work
 const removeTodo = (index) => {
   const currentState = stater.getState();
   const todos = currentState.todos;
@@ -57,10 +55,21 @@ const removeTodo = (index) => {
 };
 
 
-//need to edit it to make the clearCompleted function work
 const clearCompleted = () => {
   console.log('Clear completed');
+
+  const currentState = stater.getState();
+  const todos = [];
+
+  for (let i = 0; i < currentState.todos.length; i++) {
+    if (currentState.todos[i].filter !== 'completed') {
+      todos.push(currentState.todos[i]);
+    }
+  }
+
+  stater.setState({ todos, filter: currentState.filter, editing: currentState.editing });
 };
+
 
 const changeState = (index) => {
   const currentState = stater.getState();
