@@ -91,15 +91,22 @@ const changeState = (index) => {
   const currentState = stater.getState();
   const todos = currentState.todos;
 
-  const todo = todos[index];
+  const filtered = currentState.filter === 'all'
+    ? todos
+    : todos.filter(todo => todo.filter === currentState.filter);
 
-  todo.filter = todo.filter === 'active' ? 'completed' : 'active';
+  const todoModify = filtered[index];
+  const originalIndex = todos.indexOf(todoModify);
+  todos[originalIndex].filter = todos[originalIndex].filter === 'active' ? 'completed' : 'active';
 
-  const updatedTodos = todos.slice();
-  updatedTodos[index] = todo;
-  stater.setState({ todos: updatedTodos });
+  stater.setState({
+    todos: todos,
+    filter: currentState.filter,
+    editing: currentState.editing,
+  });
   setFilter(currentState.filter);
 };
+
 
 
 const setFilter = (filter) => {
@@ -121,6 +128,8 @@ function TodoApp() {
 
 // App component
 function App() {
+  const currentState = stater.getState();
+  const hasActiveTasks = currentState.todos.some(todo => todo.filter === 'active');
   return createElement(
     'div',
     { class: 'mainContainer bg-gray-100 min-h-screen flex flex-col items-center py-10' },
@@ -131,7 +140,7 @@ function App() {
         createElement('h1', { class: 'flex items-center', id: 'header' }, 
           'Todo App',
           createElement('i', { class: 'ri-clipboard-line ml-2' })
-        ), createElement('button', { class: 'bg-green-500 hover:bg-green-700 text-white font-bold py-1 px-2 focus:outline-none focus:ring-2 focus:ring-green-500  rounded-lg  text-sm', onclick: () =>  markDone() }, 'Mark All Done')
+        ), hasActiveTasks &&  createElement('button', { class: 'bg-green-500 hover:bg-green-700 text-white font-bold py-1 px-2 focus:outline-none focus:ring-2 focus:ring-green-500  rounded-lg  text-sm', onclick: () =>  markDone() }, 'Mark All Done')
       ),
       createElement('input', {
         class: 'todoInput w-full border border-gray-300 rounded-lg p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-green-500 text-black',
