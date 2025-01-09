@@ -199,6 +199,8 @@ function todoList() {
 
 // Footer component
 function footer() {
+  const currentState = stater.getState();
+  const hasCompletedTasks = currentState.todos.some(todo => todo.filter === 'completed');
   return createElement(
     'div', { class: 'footer mt-6 w-full max-w-md' },
     createElement('div', { class: 'flex justify-between items-center w-full space-x-4' },
@@ -234,7 +236,7 @@ function footer() {
         createElement('div', {class: ' text-gray-700  ' },
           `${taskRemaining()} task${taskRemaining() !== 1 ? 's' : ''} remaining`
         ),
-        createElement('button', {
+        hasCompletedTasks && createElement('button', {
          onclick: clearCompleted , class: 'bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-2 focus:outline-none focus:ring-2 focus:ring-red-500  rounded-lg  text-sm',
         }, 'Clear Completed')
       ),
