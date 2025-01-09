@@ -136,9 +136,13 @@ function App() {
 // Render todo list
 function todoList() {
   const currentState = stater.getState();
-  const todos = currentState.todos;
+  const { todos, filter } = currentState;
 
-  const children = todos.map((todo, index) =>
+  const filteredTodos = filter === 'all' 
+    ? todos 
+    : todos.filter(todo => todo.filter === filter);
+
+  const children = filteredTodos.map((todo, index) =>
     createElement('li',
       {key: index,class: 'todoItem text-gray-700 bg-gray-200 p-2 rounded-lg flex items-center justify-between',},
       createElement('div',
