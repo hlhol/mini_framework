@@ -34,6 +34,16 @@ const taskRemaining = () => {
 
 };
 
+const markDone = () => {
+  const current = stater.getState();
+  for(let i = 0; i < current.todos.length; i++) {
+    current.todos[i].filter = 'completed';
+  };
+
+  stater.setState(current);
+  setFilter(current.filter);
+};
+
 
 const editTodo = (index) => {
   const currentState = stater.getState();
@@ -121,7 +131,7 @@ function App() {
         createElement('h1', { class: 'flex items-center', id: 'header' }, 
           'Todo App',
           createElement('i', { class: 'ri-clipboard-line ml-2' })
-        )
+        ), createElement('button', { class: 'bg-green-500 hover:bg-green-700 text-white font-bold py-1 px-2 focus:outline-none focus:ring-2 focus:ring-green-500  rounded-lg  text-sm', onclick: () =>  markDone() }, 'Mark All Done')
       ),
       createElement('input', {
         class: 'todoInput w-full border border-gray-300 rounded-lg p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-green-500 text-black',
@@ -150,7 +160,7 @@ function todoList() {
 
   const children = filteredTodos.map((todo, index) =>
     createElement('li',
-      {key: index,class: 'todoItem text-gray-700 bg-gray-200 p-2 rounded-lg flex items-center justify-between',},
+      {key: index,class: 'todoItem text-gray-700 bg-gray-200 p-2 rounded-lg flex items-center justify-between break-words overflow-wrap break-word whitespace-pre-wrap',},
       createElement('div',
         { class: 'flex items-center w-full' },
         createElement('input', {
