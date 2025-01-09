@@ -11,6 +11,10 @@ const stater = createStore(initialState);
 const createTodo = (text) => {
   const currentState = stater.getState(); 
 
+  if (text === '') {
+    return;
+  }
+
   const newTodo = {
     text: text,
     filter: 'active',
