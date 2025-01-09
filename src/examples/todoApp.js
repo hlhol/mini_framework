@@ -116,7 +116,7 @@ function App() {
       'div',
       { class: 'todoContainer bg-white shadow-lg rounded-lg  p-6  w-full max-w-md' },
       createElement('div', { class: 'title text-4xl font-bold mb-6 items-center justify-center flex' },
-        createElement('h1', { class: 'flex items-center' }, 
+        createElement('h1', { class: 'flex items-center', id: 'header' }, 
           'Todo App',
           createElement('i', { class: 'ri-clipboard-line ml-2' })
         )
