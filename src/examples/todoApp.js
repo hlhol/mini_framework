@@ -211,25 +211,31 @@ function todoList() {
 function footer() {
   const currentState = stater.getState();
   const hasCompletedTasks = currentState.todos.some(todo => todo.filter === 'completed');
+  const { filter } = currentState;
+  const getButtonClass = (btnFilter) => {
+    return filter === btnFilter
+      ? 'bg-gray-200 text-gray-700  font-bold py-1 px-4 rounded-lg focus:outline-none  border-2  border-green-500 focus:ring-2 focus:ring-green-500 flex-1'
+      : 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 flex-1';
+  };
   return createElement(
     'div', { class: 'footer mt-6 w-full max-w-md' },
     createElement('div', { class: 'flex justify-between items-center w-full space-x-4' },
       createElement('button', {
-        class: 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 flex-1',
+        class: getButtonClass('all'),
         onclick: () => {
           console.log('All todos');
           router.navigate('#/');
         },
       }, 'All'),
       createElement('button', {
-        class: 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 flex-1',
+        class: getButtonClass('active'),
         onclick: () => {
           console.log('Active todos');
           router.navigate('#/active');
         },
       }, 'Active'),
       createElement('button', {
-        class: 'bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-1 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 flex-1',
+        class: getButtonClass('completed'),
         onclick: (e) => {
           console.log('Completed todos');
           router.navigate('#/completed');
