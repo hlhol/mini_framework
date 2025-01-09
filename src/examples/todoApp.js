@@ -38,15 +38,17 @@ const taskRemaining = () => {
 const editTodo = (index) => {
   const currentState = stater.getState();
   stater.setState({ ...currentState, editing: index });
+  setFilter(currentState.filter);
 };
 
 const updateTodo = (index, newText) => {
   const currentState = stater.getState();
   const todos = currentState.todos.map((todo, i) =>
-    i === index ? { todo, text: newText } : todo
+    i === index ? { todo, text: newText, filter: 'active' } : todo
   );
 
   stater.setState({currentState, todos, editing: null });
+  setFilter(currentState.filter);
 };
 
 
@@ -60,7 +62,6 @@ const removeTodo = (index) => {
 
 
 const clearCompleted = () => {
-  console.log('Clear completed');
 
   const currentState = stater.getState();
   const todos = [];
@@ -86,7 +87,7 @@ const changeState = (index) => {
   const updatedTodos = todos.slice();
   updatedTodos[index] = todo;
   stater.setState({ todos: updatedTodos });
-
+  setFilter(currentState.filter);
 };
 
 
