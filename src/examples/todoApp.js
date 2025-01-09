@@ -54,7 +54,7 @@ const editTodo = (index) => {
 const updateTodo = (index, newText) => {
   const currentState = stater.getState();
   const todos = currentState.todos.map((todo, i) =>
-    i === index ? { todo, text: newText, filter: 'active' } : todo
+    i === index ? { ...todo, text: newText } : todo
   );
 
   stater.setState({currentState, todos, editing: null });
@@ -184,7 +184,7 @@ function todoList() {
                 }
               },
             })
-          : createElement('span', { class: 'todo-text' }, todo.text)
+          : createElement('span', { ondblclick: () => editTodo(index), class: 'todo-text' }, todo.text)
       ),
       createElement(
         'div', { class: 'flex items-center space-x-3' },
