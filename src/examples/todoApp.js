@@ -1,67 +1,50 @@
 import { createElement, render, createRouter, createStore } from '../index.js';
-
 const initialState = {
   todos: [],
   filter: 'all',  
   editing: null
 };
-
 const stater = createStore(initialState);
-
 const createTodo = (text) => {
   const currentState = stater.getState(); 
-
   if (text === '') {
     return;
   }
-
   const newTodo = {
     text: text,
     filter: 'active',
     editing: null
   };
-
   currentState.todos.push(newTodo);
   stater.setState(currentState);  
   console.log(stater.getState());
 };
-
 const taskRemaining = () => {
-
   const currentState = stater.getState();
   const remaining = currentState.todos.filter(todo => todo.filter === 'active').length;
   return remaining;
-
 };
-
 const markDone = () => {
   const current = stater.getState();
   for(let i = 0; i < current.todos.length; i++) {
     changeState(i);
   };
-
   stater.setState(current);
   setFilter(current.filter);
 };
-
-
 const editTodo = (index) => {
   const currentState = stater.getState();
   stater.setState({ ...currentState, editing: index });
   setFilter(currentState.filter);
 };
-
 const updateTodo = (index, newText) => {
   const currentState = stater.getState();
   const todos = currentState.todos.map((todo, i) =>
     i === index ? { ...todo, text: newText } : todo
   );
-
   stater.setState({currentState, todos, editing: null });
   setFilter(currentState.filter);
 };
-
-
 const removeTodo = (index) => {
   const currentState = stater.getState();
   const todos = currentState.todos;
@@ -70,35 +53,25 @@ const removeTodo = (index) => {
   setFilter(currentState.filter); 
   console.log('Todo removed:', index);
 };
-
-
 const clearCompleted = () => {
-
   const currentState = stater.getState();
   const todos = [];
-
   for (let i = 0; i < currentState.todos.length; i++) {
     if (currentState.todos[i].filter !== 'completed') {
       todos.push(currentState.todos[i]);
     }
   }
-
   stater.setState({ todos, filter: currentState.filter, editing: currentState.editing });
 };
-
-
 const changeState = (index) => {
   const currentState = stater.getState();
   const todos = currentState.todos;
-
   const filtered = currentState.filter === 'all'
     ? todos
     : todos.filter(todo => todo.filter === currentState.filter);
-
   const todoModify = filtered[index];
   const originalIndex = todos.indexOf(todoModify);
   todos[originalIndex].filter = todos[originalIndex].filter === 'active' ? 'completed' : 'active';
-
   stater.setState({
     todos: todos,
     filter: currentState.filter,
@@ -106,26 +79,19 @@ const changeState = (index) => {
   });
   setFilter(currentState.filter);
 };
-
-
-
 const setFilter = (filter) => {
   const currentState = stater.getState(); 
   const newState = Object.assign({}, currentState, { filter });
   stater.setState(newState); 
 };
-
-
 stater.subscribe(() => { //this render the ui of to do 
   TodoApp();
 });
-
 function TodoApp() {
   const app = document.getElementById('root');
   app.innerHTML = '';  
   render(App(), app);  
 }
-
 // App component
 function App() {
   const currentState = stater.getState();
@@ -157,24 +123,21 @@ function App() {
     )
   );
 }
-
 // Render todo list
 function todoList() {
   const currentState = stater.getState();
   const { todos, filter } = currentState;
-
   const filteredTodos = filter === 'all' 
     ? todos 
     : todos.filter(todo => todo.filter === filter);
-
   const children = filteredTodos.map((todo, index) =>
     createElement('li',
-      {key: index,class: 'todoItem text-gray-700 bg-gray-200 p-2 rounded-lg flex items-center justify-between break-words overflow-wrap break-word whitespace-pre-wrap',},
+      {key: index,class: 'todoItem text-gray-700 bg-gray-200 p-2 rounded-lg flex flex-colitems-center justify-between break-words overflow-wrap break-word whitespace-pre-wrap',},
       createElement('div',
         { class: 'flex items-center w-full' },
         createElement('input', {
           type: 'checkbox',
-          class: 'custom-checkbox mr-2',
+          class: 'custom-checkbox mr-1 h-5 w-5 flex-shrink-0',
           checked: todo.filter === 'completed',
           onchange: () => changeState(index),
           }),
@@ -193,10 +156,8 @@ function todoList() {
                 }
               },
             })
-          : createElement('span', { ondblclick: () => editTodo(index), class: 'todo-text' }, todo.text)
-      ),
-      createElement(
-        'div', { class: 'flex items-center space-x-3' },
+          : createElement('span', { ondblclick: () => editTodo(index), class: 'todo-text' }, todo.text),
+
         createElement('button',
           { class: 'text-green-500 hover:text-green-700' },
           createElement('i', {
@@ -208,14 +169,12 @@ function todoList() {
           createElement('i', {
             class: 'ri-delete-bin-line text-xl', onclick: () => removeTodo(index),
           })
-        )
+        ),
       )
     )
   );
-
   return createElement('ul', { class: 'todoList space-y-2' }, children);
 }
-
 // Footer component
 function footer() {
   const currentState = stater.getState();
@@ -256,7 +215,6 @@ function footer() {
       class: 'border-t-2 border-gray-300 mt-4 mb-2',
       style: 'opacity: 0.6;'
     }),
-
       createElement('div', {  class: '  flex justify-between items-center' },
         createElement('div', {class: ' text-gray-700  ' },
           `${taskRemaining()} task${taskRemaining() !== 1 ? 's' : ''} remaining`
@@ -268,12 +226,10 @@ function footer() {
   
   );
 }
-
 //all routes
 const router = createRouter({
   '#/': () => setFilter('all'),
   '#/active': () => setFilter('active'),
   '#/completed': () => setFilter('completed')
 });
-
-TodoApp();  
+TodoApp(); 
