@@ -1,9 +1,11 @@
-import { createElement, render, createRouter, createStore } from '../index.js';
+import { createElement, render, createRouter, createStore } from '/src/core/index.js';
+
 const initialState = {
   todos: [],
   filter: 'all',  
   editing: null
 };
+
 const stater = createStore(initialState);
 const createTodo = (text) => {
   const currentState = stater.getState(); 
@@ -25,12 +27,15 @@ const taskRemaining = () => {
   return remaining;
 };
 const markDone = () => {
-  const current = stater.getState();
-  for(let i = 0; i < current.todos.length; i++) {
-    changeState(i);
-  };
-  stater.setState(current);
-  setFilter(current.filter);
+  const currentState = stater.getState();
+  const allCompleted = currentState.todos.every(todo => todo.filter === 'completed');
+  currentState.todos = currentState.todos.map(todo => ({
+    ...todo,
+    filter: allCompleted ? 'active' : 'completed',
+  }));
+
+  // Update state
+  stater.setState(currentState);
 };
 const editTodo = (index) => {
   const currentState = stater.getState();
@@ -87,42 +92,85 @@ const setFilter = (filter) => {
 stater.subscribe(() => { //this render the ui of to do 
   TodoApp();
 });
+
 function TodoApp() {
   const app = document.getElementById('root');
   app.innerHTML = '';  
   render(App(), app);  
 }
+
 // App component
 function App() {
-  const currentState = stater.getState();
-  const hasActiveTasks = currentState.todos.some(todo => todo.filter === 'active' || todo.filter === 'completed');
+
   return createElement(
     'div',
     { class: 'mainContainer bg-gray-100 min-h-screen flex flex-col items-center py-10' },
     createElement(
       'div',
-      { class: 'todoContainer bg-white shadow-lg rounded-lg  p-6  w-full max-w-md' },
-      createElement('div', { class: 'title text-4xl font-bold mb-6 items-center justify-center flex' },
-        createElement('h1', { class: 'flex items-center', id: 'header' }, 
-          'Todo App',
-          createElement('i', { class: 'ri-clipboard-line ml-2' })
-        ), hasActiveTasks &&  createElement('button', { class: 'bg-green-500 hover:bg-green-700 text-white font-bold py-1 px-2 focus:outline-none focus:ring-2 focus:ring-green-500  rounded-lg  text-sm', onclick: () =>  markDone() }, 'Change All')
-      ),
+      { class: 'todoContainer bg-white shadow-lg rounded-lg p-6 w-full max-w-md' },
+      header(),
+      todoList(), 
+      footer() ,    
+    )
+  );
+}
+
+function header() {
+  const currentState = stater.getState();
+  const allCompleted = currentState.todos.length > 0 && currentState.todos.every(todo => todo.filter === 'completed');
+
+  return createElement(
+    'div',
+    { class: 'header mb-6' },
+    createElement(
+      'div',
+      { class: 'title text-4xl font-bold mb-6 items-center justify-center flex' },
+      createElement(
+        'h1',
+        { class: 'flex items-center', id: 'header' },
+        'Todo App',
+        createElement('i', { class: 'ri-clipboard-line ml-2' })
+      )
+    ),
+    createElement(
+      'div',
+      { class: 'flex items-center justify-center mb-4 w-full' },
       createElement('input', {
-        class: 'todoInput w-full border border-gray-300 rounded-lg p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-green-500 text-black',
+        type: 'checkbox',
+        class: 'custom-checkbox ml-2 mr-2 h-5 w-5 flex-shrink-0',
+        checked: allCompleted,
+        onclick: markDone,
+      }),
+      createElement('input', {
+        class: 'todoInput w-full border border-gray-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-green-500 text-black',
         type: 'text',
         placeholder: 'What needs to be done?',
         onkeypress: (e) => {
           if (e.key === 'Enter') {
-            createTodo(e.target.value); 
+            createTodo(e.target.value);
+            e.target.value = '';
           }
-        }
+        },
       }),
-      todoList(), 
-      footer()     
+      createElement(
+        'button',
+        {
+          class: 'border-2 border-green-500 text-green-500 font-bold ml-2 py-1.5 px-3.5 rounded-lg text-xl hover:bg-green-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-green-500',
+          onclick: () => {
+            const input = document.querySelector('.todoInput');
+            if (input.value.trim() !== '') {
+              createTodo(input.value.trim());
+              input.value = '';
+            }
+          },
+        },
+        '+'
+      )
     )
   );
 }
+
+
 // Render todo list
 function todoList() {
   const currentState = stater.getState();
@@ -134,10 +182,10 @@ function todoList() {
     createElement('li',
       {key: index,class: 'todoItem text-gray-700 bg-gray-200 p-2 rounded-lg flex flex-colitems-center justify-between break-words overflow-wrap break-word whitespace-pre-wrap',},
       createElement('div',
-        { class: 'flex items-center w-full' },
+        { class: 'flex  w-full' },
         createElement('input', {
           type: 'checkbox',
-          class: 'custom-checkbox mr-1 h-5 w-5 flex-shrink-0',
+          class: 'custom-checkbox  mr-1 h-5 w-5 flex-shrink-0',
           checked: todo.filter === 'completed',
           onchange: () => changeState(index),
           }),
@@ -156,7 +204,8 @@ function todoList() {
                 }
               },
             })
-          : createElement('span', { ondblclick: () => editTodo(index), class: 'todo-text' }, todo.text),
+          : createElement('span', { ondblclick: () => editTodo(index),  class: `todo-text ${todo.filter === 'completed' ? 'line-through text-gray-400' : ''}`
+        }, todo.text),
 
         createElement('button',
           { class: 'text-green-500 hover:text-green-700' },
@@ -175,6 +224,7 @@ function todoList() {
   );
   return createElement('ul', { class: 'todoList space-y-2' }, children);
 }
+
 // Footer component
 function footer() {
   const currentState = stater.getState();
@@ -226,10 +276,12 @@ function footer() {
   
   );
 }
+
 //all routes
 const router = createRouter({
   '#/': () => setFilter('all'),
   '#/active': () => setFilter('active'),
   '#/completed': () => setFilter('completed')
 });
+
 TodoApp(); 
