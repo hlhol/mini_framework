@@ -7,8 +7,6 @@ Welcome! This guide will help you build web applications using our lightweight J
 ```mermaid
 graph TD
     subgraph Framework["What Our Framework Does"]
-        Space(((" ")))
-        Space ~~~ Core
         Core["Core Features"] --> DOM["Virtual DOM"]
         Core --> State["State Management"]
         Core --> Events["Event Handling"]
@@ -26,7 +24,6 @@ graph TD
     style Events fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
     style Router fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
     style Framework fill:#263238,stroke:#fff,stroke-width:1px
-    style Space fill:none,stroke:none
 ```
 
 ## Quick Start
@@ -147,8 +144,6 @@ This example shows how our framework:
 ```mermaid
 graph TD
     subgraph Components["How Components Work"]
-        Space(((" ")))
-        Space ~~~ Create
         Create["createElement"] --> Element["Create Element"]
         Element --> Props["Add Properties"]
         Props --> Children["Add Children"]
@@ -161,7 +156,6 @@ graph TD
     style Children fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
     style Render fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
     style Components fill:#263238,stroke:#fff,stroke-width:1px
-    style Space fill:none,stroke:none
 ```
 
 ### Example Component (from Todo App)
@@ -195,8 +189,6 @@ function header() {
 ```mermaid
 graph LR
     subgraph State["How State Works"]
-        Space(((" ")))
-        Space ~~~ Store
         Store["Create Store"] --> Init["Set Initial State"]
         Init --> Update["Update State"]
         Update --> View["View Updates"]
@@ -208,7 +200,6 @@ graph LR
     style Update fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
     style View fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
     style State fill:#263238,stroke:#fff,stroke-width:1px
-    style Space fill:none,stroke:none
 ```
 
 ### State Example
@@ -246,8 +237,6 @@ store.subscribe(() => {
 ```mermaid
 graph TD
     subgraph Events["Event Handling"]
-        Space(((" ")))
-        Space ~~~ User
         User["User Action"] --> Event["Trigger Event"]
         Event --> Handle["Handle Event"]
         Handle --> Update["Update State"]
@@ -260,7 +249,6 @@ graph TD
     style Update fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
     style Render fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
     style Events fill:#263238,stroke:#fff,stroke-width:1px
-    style Space fill:none,stroke:none
 ```
 
 ### Event Example
@@ -276,8 +264,6 @@ createElement('button', {
 ```mermaid
 graph TD
     subgraph Router["Page Routing"]
-        Space(((" ")))
-        Space ~~~ URL
         URL["URL Changes"] --> Route["Match Route"]
         Route --> View["Show View"]
         View --> State["Update State"]
@@ -288,7 +274,6 @@ graph TD
     style View fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
     style State fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
     style Router fill:#263238,stroke:#fff,stroke-width:1px
-    style Space fill:none,stroke:none
 ```
 
 ### Router Example
