@@ -103,24 +103,22 @@ render(app, document.getElementById('root'));
 ## How It Works
 
 ```mermaid
-sequenceDiagram
-    participant App as Application
-    participant Store as State Store
-    participant VDOM as Virtual DOM
-    participant DOM as Real DOM
-    
-    %% Styling participants
-    style App fill:#4CAF50,stroke:#fff,color:#fff
-    style Store fill:#FF9800,stroke:#fff,color:#fff
-    style VDOM fill:#2196F3,stroke:#fff,color:#fff
-    style DOM fill:#9C27B0,stroke:#fff,color:#fff
-    
-    App->>Store: Update State
-    Store-->>App: Notify Changes
-    App->>VDOM: Create Elements
-    VDOM->>VDOM: Diff Changes
-    VDOM->>DOM: Update Only Changes
-    DOM-->>App: Trigger Events
+graph TD
+    subgraph Process["Application Flow"]
+        direction LR
+        App[Application] --> |1. Update State| Store[State Store]
+        Store --> |2. Notify| App
+        App --> |3. Create| VDOM[Virtual DOM]
+        VDOM --> |4. Diff| VDOM
+        VDOM --> |5. Patch| DOM[Real DOM]
+        DOM --> |6. Events| App
+    end
+
+    style App fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style Store fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style VDOM fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style DOM fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
+    style Process fill:#263238,stroke:#fff,stroke-width:1px
 ```
 
 ## Core Concepts
@@ -129,81 +127,112 @@ sequenceDiagram
 
 ```mermaid
 graph TD
-    subgraph Component_Lifecycle[Component Lifecycle]
-        C[Create Component] --> R[Render]
-        R --> U[Update]
-        U --> D[Destroy]
+    subgraph Lifecycle["Component Lifecycle"]
+        direction TB
+        Init[/"Initialize"/] --> Create[("Create")]
+        Create --> Render[("Render")]
+        Render --> Mount[/"Mount"/]
+        Mount --> Update[("Update")]
+        Update --> |"Props/State Change"| Render
+        Update --> Unmount[/"Unmount"/]
         
-        S[State Change] --> U
-        E[Event] --> S
+        Events[/"Events"/] --> Update
+        State[/"State Change"/] --> Update
     end
-    style C fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
-    style R fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
-    style U fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
-    style D fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style S fill:#00BCD4,stroke:#fff,stroke-width:2px,color:#fff
-    style E fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
-    style Component_Lifecycle fill:#263238,stroke:#fff,stroke-width:1px
+
+    style Init fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style Create fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style Render fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style Mount fill:#00BCD4,stroke:#fff,stroke-width:2px,color:#fff
+    style Update fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
+    style Unmount fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
+    style Events fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style State fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style Lifecycle fill:#263238,stroke:#fff,stroke-width:1px
 ```
 
 ### 2. State Management
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Store: Initialize
-    Store --> Components: Subscribe
-    Components --> Store: Update
-    Store --> VirtualDOM: Trigger Update
-    VirtualDOM --> RealDOM: Patch Changes
-    
-    state Store {
-      color: #FF9800
-    }
-    state Components {
-      color: #4CAF50
-    }
-    state VirtualDOM {
-      color: #2196F3
-    }
-    state RealDOM {
-      color: #9C27B0
-    }
+graph LR
+    subgraph StateFlow["State Management Flow"]
+        direction TB
+        Action[/"Action"/] --> Store[("Store")]
+        Store --> State[("Current State")]
+        State --> Subs["Subscribers"]
+        Subs --> VDOM["Virtual DOM"]
+        VDOM --> DOM["Real DOM"]
+        
+        %% Circular flow
+        DOM --> |"User Interaction"| Action
+    end
+
+    style Action fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
+    style Store fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style State fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style Subs fill:#00BCD4,stroke:#fff,stroke-width:2px,color:#fff
+    style VDOM fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style DOM fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
+    style StateFlow fill:#263238,stroke:#fff,stroke-width:1px
 ```
 
 ### 3. Event System
 
 ```mermaid
-flowchart LR
-    E[DOM Event] --> R[Registry]
-    R --> H[Handlers]
-    H --> S[State]
-    S --> U[UI Update]
-    U --> DOM[New DOM]
-    
-    style E fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style R fill:#00BCD4,stroke:#fff,stroke-width:2px,color:#fff
-    style H fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
-    style S fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
-    style U fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
-    style DOM fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
+graph TB
+    subgraph EventFlow["Event System Flow"]
+        direction LR
+        UI[/"User Interaction"/] --> Event["DOM Event"]
+        Event --> Registry["Event Registry"]
+        Registry --> Handler["Event Handler"]
+        Handler --> Action["Action"]
+        Action --> State["State Update"]
+        State --> Update["UI Update"]
+        
+        %% Notes
+        note1["Centralized Event Management"]
+        note2["Efficient Event Delegation"]
+        note3["Automatic Cleanup"]
+    end
+
+    style UI fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
+    style Event fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style Registry fill:#00BCD4,stroke:#fff,stroke-width:2px,color:#fff
+    style Handler fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style Action fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style State fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
+    style Update fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
+    style EventFlow fill:#263238,stroke:#fff,stroke-width:1px
 ```
 
 ### 4. Routing
 
 ```mermaid
-flowchart TD
-    U[URL Change] --> R[Router]
-    R --> M[Match Route]
-    M --> C[Load Component]
-    C --> V[Virtual DOM]
-    V --> D[Display View]
-    
-    style U fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style R fill:#00BCD4,stroke:#fff,stroke-width:2px,color:#fff
-    style M fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
-    style C fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
-    style V fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
-    style D fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
+graph TB
+    subgraph RouterFlow["Routing System"]
+        direction TB
+        URL[/"URL Change"/] --> Router["Router"]
+        Router --> Match["Route Matching"]
+        Match --> Load["Load Component"]
+        Load --> Render["Render View"]
+        
+        History["History API"] --> URL
+        Links["Link Clicks"] --> URL
+        
+        %% Notes
+        note1["Client-side Navigation"]
+        note2["History Management"]
+        note3["Dynamic Routing"]
+    end
+
+    style URL fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
+    style Router fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style Match fill:#00BCD4,stroke:#fff,stroke-width:2px,color:#fff
+    style Load fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style Render fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style History fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
+    style Links fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
+    style RouterFlow fill:#263238,stroke:#fff,stroke-width:1px
 ```
 
 ## Project Structure
