@@ -15,12 +15,12 @@ graph TD
         R[Router] --> C
     end
     
-    style C fill:#f9f,stroke:#333,stroke-width:2px
-    style V fill:#bbf,stroke:#333,stroke-width:2px
-    style D fill:#bfb,stroke:#333,stroke-width:2px
-    style S fill:#fbb,stroke:#333,stroke-width:2px
-    style E fill:#fff,stroke:#333,stroke-width:2px
-    style R fill:#ffe,stroke:#333,stroke-width:2px
+    style C fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style V fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style D fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
+    style S fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style E fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
+    style R fill:#00BCD4,stroke:#fff,stroke-width:2px,color:#fff
 ```
 
 ## Features
@@ -42,26 +42,29 @@ graph TD
         M["-"] --> V["0"]
         V --> P["+"]
     end
-    style M fill:#f9f,stroke:#333,stroke-width:2px
-    style V fill:#fff,stroke:#333,stroke-width:2px
-    style P fill:#f9f,stroke:#333,stroke-width:2px
+    style M fill:#FF5722,stroke:#fff,stroke-width:2px,color:#fff
+    style V fill:#03A9F4,stroke:#fff,stroke-width:2px,color:#fff
+    style P fill:#FF5722,stroke:#fff,stroke-width:2px,color:#fff
 ```
 
 ### Router Demo
 ```mermaid
 graph TD
-    subgraph Navigation
+    subgraph NAV[Navigation]
         direction LR
         H[Home] --- A[About]
     end
-    subgraph Content
+    subgraph CONTENT[Content]
         P[Page Content]
     end
-    Navigation --> Content
+    H --> P
+    A --> P
     
-    style H fill:#bbf,stroke:#333,stroke-width:2px
-    style A fill:#bbf,stroke:#333,stroke-width:2px
-    style P fill:#fff,stroke:#333,stroke-width:2px
+    style H fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style A fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style P fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style NAV fill:#263238,stroke:#fff,stroke-width:1px
+    style CONTENT fill:#263238,stroke:#fff,stroke-width:1px
 ```
 
 ## Documentation
@@ -106,6 +109,12 @@ sequenceDiagram
     participant VDOM as Virtual DOM
     participant DOM as Real DOM
     
+    %% Styling participants
+    style App fill:#4CAF50,stroke:#fff,color:#fff
+    style Store fill:#FF9800,stroke:#fff,color:#fff
+    style VDOM fill:#2196F3,stroke:#fff,color:#fff
+    style DOM fill:#9C27B0,stroke:#fff,color:#fff
+    
     App->>Store: Update State
     Store-->>App: Notify Changes
     App->>VDOM: Create Elements
@@ -120,7 +129,7 @@ sequenceDiagram
 
 ```mermaid
 graph TD
-    subgraph Component Lifecycle
+    subgraph Component_Lifecycle[Component Lifecycle]
         C[Create Component] --> R[Render]
         R --> U[Update]
         U --> D[Destroy]
@@ -128,6 +137,13 @@ graph TD
         S[State Change] --> U
         E[Event] --> S
     end
+    style C fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style R fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style U fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style D fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
+    style S fill:#00BCD4,stroke:#fff,stroke-width:2px,color:#fff
+    style E fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
+    style Component_Lifecycle fill:#263238,stroke:#fff,stroke-width:1px
 ```
 
 ### 2. State Management
@@ -139,6 +155,19 @@ stateDiagram-v2
     Components --> Store: Update
     Store --> VirtualDOM: Trigger Update
     VirtualDOM --> RealDOM: Patch Changes
+    
+    state Store {
+      color: #FF9800
+    }
+    state Components {
+      color: #4CAF50
+    }
+    state VirtualDOM {
+      color: #2196F3
+    }
+    state RealDOM {
+      color: #9C27B0
+    }
 ```
 
 ### 3. Event System
@@ -150,6 +179,13 @@ flowchart LR
     H --> S[State]
     S --> U[UI Update]
     U --> DOM[New DOM]
+    
+    style E fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
+    style R fill:#00BCD4,stroke:#fff,stroke-width:2px,color:#fff
+    style H fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style S fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style U fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style DOM fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
 ```
 
 ### 4. Routing
@@ -161,6 +197,13 @@ flowchart TD
     M --> C[Load Component]
     C --> V[Virtual DOM]
     V --> D[Display View]
+    
+    style U fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
+    style R fill:#00BCD4,stroke:#fff,stroke-width:2px,color:#fff
+    style M fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style C fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style V fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style D fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
 ```
 
 ## Project Structure
