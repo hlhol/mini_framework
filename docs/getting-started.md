@@ -23,7 +23,7 @@ graph TD
     style State fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
     style Events fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
     style Router fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
-    style Framework fill:#263238,stroke:#fff,stroke-width:1px
+    style Framework fill:#263238,stroke:#fff,stroke-width:1px, color:#fff
 ```
 
 ## Quick Start
@@ -155,7 +155,7 @@ graph TD
     style Props fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
     style Children fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
     style Render fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
-    style Components fill:#263238,stroke:#fff,stroke-width:1px
+    style Components fill:#263238,stroke:#fff,stroke-width:1px, color:#fff
 ```
 
 ### Example Component (from Todo App)
@@ -199,7 +199,7 @@ graph LR
     style Init fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
     style Update fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
     style View fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style State fill:#263238,stroke:#fff,stroke-width:1px
+    style State fill:#263238,stroke:#fff,stroke-width:1px, color:#fff
 ```
 
 ### State Example
@@ -248,7 +248,7 @@ graph TD
     style Handle fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
     style Update fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
     style Render fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
-    style Events fill:#263238,stroke:#fff,stroke-width:1px
+    style Events fill:#263238,stroke:#fff,stroke-width:1px, color:#fff
 ```
 
 ### Event Example
@@ -273,7 +273,7 @@ graph TD
     style Route fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
     style View fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
     style State fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style Router fill:#263238,stroke:#fff,stroke-width:1px
+    style Router fill:#263238,stroke:#fff,stroke-width:1px, color:#fff
 ```
 
 ### Router Example
