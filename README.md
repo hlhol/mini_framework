@@ -341,7 +341,7 @@ createElement('nav', {},
   - URL management
 
 ### Example
-- [📝 Todo App Tutorial](examples/todoMVC/README.md)
+- [📝 Todo MVC Implementation](examples/todoMVC/app.js)
   - Complete source code
 
 

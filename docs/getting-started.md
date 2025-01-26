@@ -211,7 +211,3 @@ render(TodoApp(), document.getElementById('root'));
 
 ### Example Apps
 - [Todo MVC Implementation](../examples/todoMVC/app.js)
-- [Counter App](../examples/counter/app.js)
-- [Form Handling](../examples/form/app.js)
-
-Need help? Check our [documentation](/) or join our community!
