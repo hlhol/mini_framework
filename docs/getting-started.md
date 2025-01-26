@@ -1,293 +1,217 @@
-# Getting Started with Our Framework
+# Getting Started with Mini Framework
 
-Welcome! This guide will help you build web applications using our lightweight JavaScript framework. Let's start with the basics.
+A step-by-step guide to building your first application.
 
-## Framework Overview
+## Installation
 
-```mermaid
-graph TD
-    subgraph Framework["What Our Framework Does"]
-        Core["Core Features"] --> DOM["Virtual DOM"]
-        Core --> State["State Management"]
-        Core --> Events["Event Handling"]
-        Core --> Router["Routing"]
-        
-        DOM --> Render["Fast Rendering"]
-        State --> Update["Easy Updates"]
-        Events --> Handle["Event Management"]
-        Router --> Nav["Page Navigation"]
-    end
-    
-    style Core fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
-    style DOM fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
-    style State fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
-    style Events fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style Router fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
-    style Framework fill:#263238,stroke:#fff,stroke-width:1px, color:#fff
+1. Create a new project directory:
+```bash
+mkdir my-app
+cd my-app
 ```
 
-## Quick Start
-
-1. First, import what you need:
-```javascript
-import { 
-  createElement, 
-  render, 
-  createRouter, 
-  createStore 
-} from '/src/core/index.js';
+2. Create a basic HTML file (index.html):
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My First App</title>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
 ```
 
-2. Create your first component:
+3. Create your main app file (app.js):
 ```javascript
-function HelloWorld() {
-  return createElement('div', { class: 'greeting' },
-    createElement('h1', {}, 'Hello World!')
-  );
+import { createElement, render, createStore } from './framework/core/index.js';
+
+function App() {
+  return createElement('h1', {}, 'Hello World!');
 }
 
-// Render it to the page
-render(HelloWorld(), document.getElementById('root'));
+render(App(), document.getElementById('root'));
 ```
 
-## Understanding DOM Structure
+## Your First Component
 
-### Traditional HTML Way
+### Counter Example
+```javascript
+// Create a simple counter
+function Counter() {
+  // Create state for the counter
+  const store = createStore({ count: 0 });
+
+  // Subscribe to state changes
+  store.subscribe(() => {
+    // Re-render when state changes
+    render(Counter(), document.getElementById('root'));
+  });
+
+  // Create the UI
+  return createElement('div', {},
+    createElement('h2', {}, `Count: ${store.getState().count}`),
+    createElement('button', {
+      onclick: () => store.setState({ count: store.getState().count - 1 })
+    }, '-'),
+    createElement('button', {
+      onclick: () => store.setState({ count: store.getState().count + 1 })
+    }, '+')
+  );
+}
+```
+
+## Core Concepts
+
+### 1. Creating Elements
+
+HTML way:
 ```html
-<div class="nameSubm">
-  <input type="text" placeholder="Insert Name" />
-  <input type="submit" placeholder="Submit" />
+<div class="user-card">
+  <h2>John Doe</h2>
+  <p>Developer</p>
 </div>
 ```
 
-### JSON Structure (How DOM is represented)
-```json
-{
-  "tag": "div",
-  "attrs": {
-    "class": "nameSubm"
-  },
-  "children": [
-    {
-      "tag": "input",
-      "attrs": {
-        "type": "text",
-        "placeholder": "Insert Name"
-      }
-    },
-    {
-      "tag": "input",
-      "attrs": {
-        "type": "submit",
-        "placeholder": "Submit"
-      }
-    }
-  ]
-}
-```
-
-### Our Framework Way
+Our Framework way:
 ```javascript
-function NameSubmit() {
-  return createElement('div', 
-    { class: 'nameSubm' },
-    createElement('input', {
-      type: 'text',
-      placeholder: 'Insert Name'
-    }),
-    createElement('input', {
-      type: 'submit',
-      placeholder: 'Submit',
-      onclick: () => handleSubmit()
-    })
-  );
-}
-
-// Render to page
-render(NameSubmit(), document.getElementById('root'));
+createElement('div', { class: 'user-card' },
+  createElement('h2', {}, 'John Doe'),
+  createElement('p', {}, 'Developer')
+);
 ```
 
-### Adding Interactivity
-```javascript
-function NameSubmit() {
-  const store = createStore({ name: '' });
-
-  const handleSubmit = () => {
-    console.log('Submitted name:', store.getState().name);
-  };
-
-  return createElement('div', 
-    { class: 'nameSubm' },
-    createElement('input', {
-      type: 'text',
-      placeholder: 'Insert Name',
-      value: store.getState().name,
-      oninput: (e) => store.setState({ name: e.target.value })
-    }),
-    createElement('input', {
-      type: 'submit',
-      placeholder: 'Submit',
-      onclick: handleSubmit
-    })
-  );
-}
-```
-
-This example shows how our framework:
-- Converts HTML-like structure into JavaScript
-- Adds state management
-- Handles events
-- Creates reusable components
-
-## Building Components
-
-```mermaid
-graph TD
-    subgraph Components["How Components Work"]
-        Create["createElement"] --> Element["Create Element"]
-        Element --> Props["Add Properties"]
-        Props --> Children["Add Children"]
-        Children --> Render["Render to DOM"]
-    end
-    
-    style Create fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
-    style Element fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
-    style Props fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
-    style Children fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style Render fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
-    style Components fill:#263238,stroke:#fff,stroke-width:1px, color:#fff
-```
-
-### Example Component (from Todo App)
-```javascript
-function header() {
-  return createElement(
-    'div',
-    { class: 'header mb-6' },
-    createElement(
-      'div',
-      { class: 'title text-4xl font-bold mb-6' },
-      createElement('h1', {}, 'Todo App')
-    ),
-    createElement('input', {
-      class: 'todoInput',
-      type: 'text',
-      placeholder: 'What needs to be done?',
-      onkeypress: (e) => {
-        if (e.key === 'Enter') {
-          createTodo(e.target.value);
-          e.target.value = '';
-        }
-      }
-    })
-  );
-}
-```
-
-## Managing State
-
-```mermaid
-graph LR
-    subgraph State["How State Works"]
-        Store["Create Store"] --> Init["Set Initial State"]
-        Init --> Update["Update State"]
-        Update --> View["View Updates"]
-        View --> Store
-    end
-    
-    style Store fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
-    style Init fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
-    style Update fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
-    style View fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style State fill:#263238,stroke:#fff,stroke-width:1px, color:#fff
-```
-
-### State Example
+### 2. Managing State
 ```javascript
 // Create a store
-const initialState = {
-  todos: [],
-  filter: 'all',
-  editing: null
-};
-
-const store = createStore(initialState);
+const store = createStore({
+  user: { name: 'John', role: 'Developer' }
+});
 
 // Update state
-const createTodo = (text) => {
-  const currentState = store.getState();
-  if (text === '') return;
-  
-  currentState.todos.push({
-    text: text,
-    filter: 'active',
-    editing: null
+function updateUser(newName) {
+  store.setState({
+    user: { ...store.getState().user, name: newName }
   });
-  store.setState(currentState);
-};
+}
 
 // Listen for changes
 store.subscribe(() => {
-  TodoApp(); // Re-render when state changes
+  console.log('State updated:', store.getState());
 });
 ```
 
-## Handling Events
-
-```mermaid
-graph TD
-    subgraph Events["Event Handling"]
-        User["User Action"] --> Event["Trigger Event"]
-        Event --> Handle["Handle Event"]
-        Handle --> Update["Update State"]
-        Update --> Render["Update View"]
-    end
-    
-    style User fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
-    style Event fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
-    style Handle fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
-    style Update fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style Render fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
-    style Events fill:#263238,stroke:#fff,stroke-width:1px, color:#fff
-```
-
-### Event Example
+### 3. Handling Events
 ```javascript
+// Create a button with event
 createElement('button', {
-  onclick: () => createTodo(input.value),
-  class: 'add-button'
-}, 'Add Todo');
+  onclick: (e) => {
+    e.preventDefault();
+    handleClick();
+  },
+  class: 'btn'
+}, 'Click Me');
 ```
 
-## Routing
-
-```mermaid
-graph TD
-    subgraph Router["Page Routing"]
-        URL["URL Changes"] --> Route["Match Route"]
-        Route --> View["Show View"]
-        View --> State["Update State"]
-    end
-    
-    style URL fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
-    style Route fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
-    style View fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
-    style State fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style Router fill:#263238,stroke:#fff,stroke-width:1px, color:#fff
-```
-
-### Router Example
+### 4. Basic Routing
 ```javascript
+// Set up routes
 const router = createRouter({
-  '#/': () => setFilter('all'),
-  '#/active': () => setFilter('active'),
-  '#/completed': () => setFilter('completed')
+  '#/': () => showHomePage(),
+  '#/about': () => showAboutPage(),
+  '#/contact': () => showContactPage()
 });
+
+// Navigation
+createElement('nav', {},
+  createElement('button', {
+    onclick: () => router.navigate('#/')
+  }, 'Home'),
+  createElement('button', {
+    onclick: () => router.navigate('#/about')
+  }, 'About')
+);
+```
+
+## Building a Complete App
+
+Let's build a simple todo app:
+
+```javascript
+function TodoApp() {
+  // Create store
+  const store = createStore({
+    todos: [],
+    inputValue: ''
+  });
+
+  // Add todo
+  function addTodo(text) {
+    const currentState = store.getState();
+    store.setState({
+      todos: [...currentState.todos, { text, completed: false }],
+      inputValue: ''
+    });
+  }
+
+  // Toggle todo
+  function toggleTodo(index) {
+    const currentState = store.getState();
+    const newTodos = currentState.todos.map((todo, i) => 
+      i === index ? { ...todo, completed: !todo.completed } : todo
+    );
+    store.setState({ ...currentState, todos: newTodos });
+  }
+
+  // Create UI
+  return createElement('div', { class: 'todo-app' },
+    // Input field
+    createElement('input', {
+      value: store.getState().inputValue,
+      onchange: (e) => store.setState({
+        ...store.getState(),
+        inputValue: e.target.value
+      }),
+      onkeypress: (e) => {
+        if (e.key === 'Enter') {
+          addTodo(e.target.value);
+        }
+      }
+    }),
+    // Todo list
+    createElement('ul', {},
+      store.getState().todos.map((todo, index) =>
+        createElement('li', {
+          onclick: () => toggleTodo(index),
+          style: todo.completed ? 'text-decoration: line-through;' : ''
+        }, todo.text)
+      )
+    )
+  );
+}
+
+// Render app
+render(TodoApp(), document.getElementById('root'));
 ```
 
 ## Next Steps
-- Try building a simple counter app
-- Check out the [Todo App Example](examples/todoMVC/app.js)
-- Learn more about [State Management](state-management.md)
-- Explore [Event Handling](events.md)
-- Read about the [Virtual DOM](virtual-dom.md) 
+
+1. Try building more complex components
+2. Explore state management patterns
+3. Add routing to your application
+4. Learn about event delegation
+
+### Further Reading
+- [Virtual DOM Guide](virtual-dom.md)
+- [State Management](state-management.md)
+- [Event System](events.md)
+- [Router Guide](router.md)
+
+### Example Apps
+- [Todo MVC Implementation](../examples/todoMVC/app.js)
+- [Counter App](../examples/counter/app.js)
+- [Form Handling](../examples/form/app.js)
+
+Need help? Check our [documentation](/) or join our community!

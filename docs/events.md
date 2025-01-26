@@ -1,179 +1,157 @@
-# Event Management Guide
+# Event Management System
 
-Learn how to handle events effectively using our framework's event management system.
+A comprehensive guide to our event handling system and its implementation.
 
-## Event System Architecture
+## System Overview
 
 ```mermaid
 graph TD
-    subgraph EventSystem["How Event Management Works"]
-        Space(((" ")))
-        Space ~~~ Event
-        Event[("DOM Event")] --> |"addEvent()"| Handler["Event Handler"]
-        Handler --> |"Delegate"| Listener["Event Listener"]
-        Listener --> |"Handle"| Action["User Action"]
-        Action --> |"Update"| State["State Change"]
+    subgraph EventSystem["Event Management System"]
+        Registry["Event Registry"] --> Handler["Event Handler"]
+        Handler --> Delegate["Event Delegation"]
+        
+        Add["addEvent()"] --> Registry
+        Remove["removeEvent()"] --> Registry
+        Trigger["triggerEvent()"] --> Handler
     end
     
-    style Event fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
-    style Handler fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
-    style Listener fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
-    style Action fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style State fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
-    style EventSystem fill:#263238,stroke:#fff,stroke-width:1px
-    style Space fill:none,stroke:none
+    style Registry fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style Handler fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style Delegate fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style Add fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
+    style Remove fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
+    style Trigger fill:#00BCD4,stroke:#fff,stroke-width:2px,color:#fff
 ```
 
-## Basic Usage
+## Core Implementation
 
-### Traditional Event Handling
 ```javascript
-// Traditional way of adding event listeners
+// Core event registry
+const eventRegistry = new Map();
+
+// Adding events
+function addEvent(element, event, handler) {
+    const handlerId = Symbol();
+    
+    if (!eventRegistry.has(event)) {
+        eventRegistry.set(event, []);
+    }
+
+    eventRegistry.get(event).push({
+        element,
+        handlerId,
+        handler
+    });
+    
+    return handlerId;
+}
+
+// Removing events
+function removeEvent(element, event, handlerId) {
+    if (!eventRegistry.has(event)) return;
+    
+    const handlers = eventRegistry.get(event);
+    const index = handlers.findIndex(h => 
+        h.element === element && h.handlerId === handlerId
+    );
+    
+    if (index !== -1) {
+        handlers.splice(index, 1);
+    }
+}
+
+// Triggering events
+function triggerEvent(event, e) {
+    if (eventRegistry.has(event)) {
+        eventRegistry.get(event).forEach(({ element, handler }) => {
+            if (element === e.target) {
+                handler.call(element, e);
+            }
+        });
+    }
+}
+```
+
+## Usage Examples
+
+### Traditional vs Framework Approach
+
+```javascript
+// Traditional way
 const button = document.querySelector('button');
 button.addEventListener('click', () => {
-  console.log('Button clicked!');
+    console.log('Clicked!');
 });
 
-// Traditional form handling
-const form = document.querySelector('form');
-form.addEventListener('submit', (e) => {
-  e.preventDefault();
-  console.log('Form submitted');
-});
+// Our framework way
+createElement('button', {
+    onclick: () => console.log('Clicked!')
+}, 'Click Me');
 
-// Traditional input handling
-const input = document.querySelector('input');
-input.addEventListener('input', (e) => {
-  console.log('Input value:', e.target.value);
-});
-```
-
-### Framework Way
-```javascript
-// Adding an event listener
-addEvent(button, 'click', () => {
-  console.log('Button clicked!');
-});
-
-// Example from Todo App
-addEvent(input, 'keypress', (e) => {
-  if (e.key === 'Enter') {
-    createTodo(e.target.value);
-    e.target.value = '';
-  }
-});
-```
-
-### Key Differences
-```javascript
-// Traditional: Multiple listeners on same element
-button.addEventListener('click', handler1);
-button.addEventListener('click', handler2);
-
-// Framework: Simplified event management
-addEvent(button, 'click', handler1);
-addEvent(button, 'click', handler2);
-
-// Traditional: Manual cleanup needed
-button.removeEventListener('click', handler);
-
-// Framework: Automatic cleanup when element is removed
-// No manual cleanup needed
-```
-
-### Benefits of Framework Approach
-- Simplified API
-- Automatic event cleanup
-- Built-in event delegation
-- Better performance through centralized management
-
-## Event Delegation
-
-```mermaid
-graph TD
-    subgraph Delegation["Event Delegation Process"]
-        Space(((" ")))
-        Space ~~~ Parent
-        Parent["Parent Element"] --> |"Listen"| Event["Event Occurs"]
-        Event --> |"Bubble Up"| Check["Check Target"]
-        Check --> |"Match"| Handler["Run Handler"]
-    end
-    
-    style Parent fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
-    style Event fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
-    style Check fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
-    style Handler fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style Delegation fill:#263238,stroke:#fff,stroke-width:1px
-    style Space fill:none,stroke:none
+// Behind the scenes, our framework calls:
+addEvent(buttonElement, 'click', handler);
 ```
 
 ### Event Delegation Example
 
 ```javascript
-// From Todo App - Handling todo item events
-addEvent(todoList, 'click', (e) => {
-  if (e.target.matches('.delete-btn')) {
-    const index = e.target.closest('li').dataset.index;
-    removeTodo(index);
-  }
+// Handling multiple child elements
+createElement('ul', { class: 'todo-list' },
+    items.map(item => createElement('li', {
+        onclick: (e) => handleItemClick(e, item.id),
+        class: 'todo-item'
+    }, item.text))
+);
+
+// Event delegation in our system
+addEvent(parentElement, 'click', (e) => {
+    if (e.target.matches('.todo-item')) {
+        handleItemClick(e);
+    }
 });
 ```
 
-## Common Event Types
+## Event Flow Process
 
 ```mermaid
-graph TD
-    subgraph EventTypes["Common Events"]
-        Space(((" ")))
-        Space ~~~ Events
-        Events["Events"] --> Mouse["Mouse Events"]
-        Events --> Keyboard["Keyboard Events"]
-        Events --> Form["Form Events"]
-        
-        Mouse --> |"click/dblclick"| M1["onClick/onDblClick"]
-        Mouse --> |"mouseenter/leave"| M2["onMouseEnter/Leave"]
-        
-        Keyboard --> |"keypress"| K1["onKeyPress"]
-        Keyboard --> |"keyup/down"| K2["onKeyUp/Down"]
-        
-        Form --> |"submit"| F1["onSubmit"]
-        Form --> |"input/change"| F2["onInput/onChange"]
+graph LR
+    subgraph Flow["Event Flow"]
+        DOM["DOM Event"] --> Registry["Event Registry"]
+        Registry --> Match["Match Handler"]
+        Match --> Execute["Execute Handler"]
+        Execute --> Cleanup["Auto Cleanup"]
     end
     
-    style Events fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
-    style Mouse fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
-    style Keyboard fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
-    style Form fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style EventTypes fill:#263238,stroke:#fff,stroke-width:1px
-    style Space fill:none,stroke:none
+    style DOM fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style Registry fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style Match fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style Execute fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
+    style Cleanup fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
 ```
 
-## Event Handling Examples
+## Common Event Patterns
 
-### Basic Event Handling
+### Form Events
 ```javascript
-// Button click
-addEvent(button, 'click', handleClick);
-
-// Input changes
-addEvent(input, 'input', (e) => {
-  updateValue(e.target.value);
-});
-
-// Form submission
-addEvent(form, 'submit', (e) => {
-  e.preventDefault();
-  submitForm();
-});
+createElement('form', {
+    onsubmit: (e) => {
+        e.preventDefault();
+        handleSubmit(e);
+    }
+}, [
+    createElement('input', {
+        onchange: (e) => handleChange(e.target.value)
+    })
+]);
 ```
 
-### Event with State Updates
+### Dynamic Content Events
 ```javascript
-// From Todo App - Toggle todo completion
-addEvent(checkbox, 'change', (e) => {
-  const currentState = store.getState();
-  const index = e.target.dataset.index;
-  changeState(index);
+// Handle dynamic content with delegation
+addEvent(container, 'click', (e) => {
+    if (e.target.matches('.dynamic-button')) {
+        handleDynamicButton(e);
+    }
 });
 ```
 
@@ -181,40 +159,99 @@ addEvent(checkbox, 'change', (e) => {
 
 ```mermaid
 graph TD
-    subgraph Practices["Event Handling Best Practices"]
-        Space(((" ")))
-        Space ~~~ Best
-        Best["Best Practices"] --> Delegate["Use Event Delegation"]
-        Best --> Clean["Clean Up Listeners"]
-        Best --> Prevent["Prevent Default When Needed"]
-        Best --> Debounce["Debounce When Needed"]
+    subgraph Practices["Best Practices"]
+        Delegate["Use Delegation"] --> Clean["Clean Events"]
+        Clean --> Simple["Simple Handlers"]
+        Simple --> Memory["Memory Management"]
     end
     
-    style Best fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
-    style Delegate fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
-    style Clean fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
-    style Prevent fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
-    style Debounce fill:#9C27B0,stroke:#fff,stroke-width:2px,color:#fff
-    style Practices fill:#263238,stroke:#fff,stroke-width:1px
-    style Space fill:none,stroke:none
+    style Delegate fill:#4CAF50,stroke:#fff,stroke-width:2px,color:#fff
+    style Clean fill:#2196F3,stroke:#fff,stroke-width:2px,color:#fff
+    style Simple fill:#FF9800,stroke:#fff,stroke-width:2px,color:#fff
+    style Memory fill:#E91E63,stroke:#fff,stroke-width:2px,color:#fff
 ```
 
-1. **Use Event Delegation**
-   - Attach listeners to parent elements
-   - Handle events for dynamic children
-   - Improve performance
+### 1. Event Delegation
+```javascript
+// Good - One handler for multiple items
+addEvent(parentList, 'click', handleClick);
 
-2. **Clean Up Event Listeners**
-   - Remove listeners when elements are removed
-   - Prevent memory leaks
-   - Keep the app performant
+// Avoid - Multiple handlers
+items.forEach(item => {
+    addEvent(item, 'click', handleClick);
+});
+```
 
-3. **Handle Events Efficiently**
-   - Use appropriate event types
-   - Prevent default behavior when needed
-   - Consider debouncing for frequent events
+### 2. Cleanup
+```javascript
+// Good - Clean up when done
+const handlerId = addEvent(element, 'click', handler);
+removeEvent(element, 'click', handlerId);
 
-Need more help? Check our other documentation:
-- [Getting Started Guide](getting-started.md)
-- [State Management](state-management.md)
+// Our framework handles this automatically
+```
+
+## Performance Tips
+
+### 1. Event Throttling
+```javascript
+function throttleEvent(handler, delay) {
+    let lastCall = 0;
+    return function(...args) {
+        const now = Date.now();
+        if (now - lastCall >= delay) {
+            handler.apply(this, args);
+            lastCall = now;
+        }
+    };
+}
+
+// Usage
+addEvent(element, 'scroll', throttleEvent(() => {
+    console.log('Scrolling...');
+}, 100));
+```
+
+### 2. Event Debouncing
+```javascript
+function debounceEvent(handler, delay) {
+    let timeoutId;
+    return function(...args) {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+            handler.apply(this, args);
+        }, delay);
+    };
+}
+
+// Usage
+addEvent(searchInput, 'input', debounceEvent(() => {
+    performSearch();
+}, 300));
+```
+
+## Debug Helpers
+
+```javascript
+// Debug event registry
+function debugEvents() {
+    console.log('Current Event Registry:');
+    eventRegistry.forEach((handlers, event) => {
+        console.log(`Event: ${event}`);
+        console.log('Handlers:', handlers);
+    });
+}
+
+// Track event flow
+function trackEvent(element, event, handler) {
+    return addEvent(element, event, (...args) => {
+        console.log(`Event ${event} triggered on`, element);
+        handler(...args);
+    });
+}
+```
+
+Need more help? Check related docs:
+- [Getting Started](getting-started.md)
 - [Virtual DOM](virtual-dom.md)
+- [State Management](state-management.md)
