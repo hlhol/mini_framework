@@ -135,6 +135,47 @@ createElement('nav', {},
 );
 ```
 
+## How Our Framework Works
+
+Our framework uses DOM abstraction to represent HTML elements as JavaScript objects:
+
+```javascript
+// HTML Structure
+<div class="user-card">
+  <h2>John Doe</h2>
+  <p>Developer</p>
+</div>
+
+// Framework Representation (Internal)
+{
+  tag: 'div',
+  attrs: { class: 'user-card' },
+  children: [
+    {
+      tag: 'h2',
+      attrs: {},
+      children: ['John Doe']
+    },
+    {
+      tag: 'p',
+      attrs: {},
+      children: ['Developer']
+    }
+  ]
+}
+
+// Framework Usage
+createElement('div', { class: 'user-card' },
+  createElement('h2', {}, 'John Doe'),
+  createElement('p', {}, 'Developer')
+);
+```
+
+This abstraction allows us to:
+1. Efficiently update only what changes
+2. Keep track of element relationships
+3. Handle events and state updates smoothly
+
 ## Building a Complete App
 
 Let's build a simple todo app:
