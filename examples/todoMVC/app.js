@@ -144,6 +144,7 @@ function header() {
       createElement('input', {
         class: 'todoInput w-full border border-gray-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-green-500 text-black',
         type: 'text',
+        maxlength: '350',
         placeholder: 'What needs to be done?',
         onkeypress: (e) => {
           if (e.key === 'Enter') {
@@ -194,6 +195,7 @@ function todoList() {
               type: 'text',
               class: 'edit-input w-full border border-gray-300 rounded-lg p-2',
               value: todo.text,
+              maxlength: '350',
               autofocus: true,
               onblur: (e) => updateTodo(index, e.target.value), 
               onkeydown: (e) => {
@@ -284,4 +286,4 @@ const router = createRouter({
   '#/completed': () => setFilter('completed')
 });
 
-TodoApp(); 
+TodoApp();
